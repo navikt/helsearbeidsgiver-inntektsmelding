@@ -103,7 +103,7 @@ subprojects {
     dependencies {
         // Sjekk om disse er nødvendige ved oppgradering av pakker
         constraints {
-            implementation("io.ktor:ktor-client-core-jvm:2.3.13") {
+            implementation("io.ktor:ktor-client-core-jvm:3.6.2") {
                 because("hag-bakgrunnsjobb")
             }
             implementation("at.yawk.lz4:lz4-java:1.11.4") {

@@ -21,10 +21,12 @@ import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Permittering
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.RedusertLoennIAgp
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Refusjon
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.RefusjonEndring
+import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.SelvbestemtSituasjon
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Sykefravaer
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Tariffendring
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.VarigLoennsendring
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.api.AvsenderSystem
+import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.tekst
 import no.nav.helsearbeidsgiver.utils.test.date.desember
 import no.nav.helsearbeidsgiver.utils.test.wrapper.genererGyldig
 import no.nav.helsearbeidsgiver.utils.wrapper.Orgnr
@@ -390,6 +392,47 @@ class PdfDokumentTest {
         val imUtenFlereArbeidsforhold = im.copy(type = Inntektsmelding.Type.Forespurt(UUID.randomUUID(), flereArbeidsforhold = null))
         val pdfTekst = pdfTekstFraIm(imUtenFlereArbeidsforhold)
         pdfTekst shouldNotContain "Flere arbeidsforhold"
+    }
+
+    @Test
+    fun `forespurt viser Forespurt av Nav Ja uten årsak til manuell innsending`() {
+        val avsenderSystem = AvsenderSystem(Orgnr.genererGyldig(), "TestSys", "1.0")
+
+        listOf(
+            Inntektsmelding.Type.Forespurt(UUID.randomUUID()),
+            Inntektsmelding.Type.ForespurtEkstern(UUID.randomUUID(), true, avsenderSystem),
+        ).forEach { imType ->
+            val pdfTekst = pdfTekstFraIm(im.copy(type = imType))
+
+            pdfTekst shouldContain "Forespurt av Nav${System.lineSeparator()}Ja"
+            pdfTekst shouldNotContain "Årsak til manuell innsending"
+        }
+    }
+
+    @Test
+    fun `selvbestemt med situasjon viser Forespurt av Nav Nei og årsak til manuell innsending`() {
+        val situasjon = SelvbestemtSituasjon.PapirSoeknad
+        val imMedSituasjon = im.copy(type = Inntektsmelding.Type.Selvbestemt(UUID.randomUUID(), selvbestemtSituasjon = situasjon))
+
+        val pdfTekst = pdfTekstFraIm(imMedSituasjon)
+        writePDF("med_selvbestemt_situasjon", imMedSituasjon)
+
+        pdfTekst shouldContain
+            """
+            Forespurt av Nav
+            Nei
+            Årsak til manuell innsending
+            ${situasjon.tekst()}
+            """.trimIndent()
+    }
+
+    @Test
+    fun `selvbestemt uten situasjon viser Forespurt av Nav Nei uten årsak til manuell innsending`() {
+        val imUtenSituasjon = im.copy(type = Inntektsmelding.Type.Selvbestemt(UUID.randomUUID()))
+        val pdfTekst = pdfTekstFraIm(imUtenSituasjon)
+
+        pdfTekst shouldContain "Forespurt av Nav${System.lineSeparator()}Nei"
+        pdfTekst shouldNotContain "Årsak til manuell innsending"
     }
 
     private fun List<InntektEndringAarsak>.tilIm(): Inntektsmelding =

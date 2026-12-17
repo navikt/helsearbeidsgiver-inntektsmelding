@@ -94,9 +94,9 @@ class LagreSelvbestemtImServiceTest :
                 },
                 ArbeidsforholdType.MedArbeidsforhold(UUID.randomUUID()) to null,
                 ArbeidsforholdType.MedArbeidsforhold(UUID.randomUUID()) to mockFlereArbeidsforhold(),
-                ArbeidsforholdType.Behandlingsdager to null,
-                ArbeidsforholdType.Fisker to null,
-                ArbeidsforholdType.UtenArbeidsforhold to null,
+                ArbeidsforholdType.Behandlingsdager() to null,
+                ArbeidsforholdType.Fisker() to null,
+                ArbeidsforholdType.UtenArbeidsforhold() to null,
             ) { (arbeidsforholdType, flereArbeidsforhold) ->
                 val kontekstId = UUID.randomUUID()
                 val skjema =

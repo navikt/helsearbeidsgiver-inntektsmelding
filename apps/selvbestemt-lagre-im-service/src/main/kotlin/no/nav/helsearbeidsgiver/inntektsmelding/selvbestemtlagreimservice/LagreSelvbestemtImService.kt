@@ -388,18 +388,18 @@ fun ArbeidsforholdType.tilInntektsmeldingType(
     flereArbeidsforhold: FlereArbeidsforhold?,
 ): Inntektsmelding.Type =
     when (this) {
-        is ArbeidsforholdType.MedArbeidsforhold -> Inntektsmelding.Type.Selvbestemt(id, flereArbeidsforhold)
-        is ArbeidsforholdType.Fisker -> Inntektsmelding.Type.Fisker(id)
-        is ArbeidsforholdType.UtenArbeidsforhold -> Inntektsmelding.Type.UtenArbeidsforhold(id)
-        is ArbeidsforholdType.Behandlingsdager -> Inntektsmelding.Type.Behandlingsdager(id)
+        is ArbeidsforholdType.MedArbeidsforhold -> Inntektsmelding.Type.Selvbestemt(id, flereArbeidsforhold, selvbestemtSituasjon)
+        is ArbeidsforholdType.Fisker -> Inntektsmelding.Type.Fisker(id, selvbestemtSituasjon)
+        is ArbeidsforholdType.UtenArbeidsforhold -> Inntektsmelding.Type.UtenArbeidsforhold(id, selvbestemtSituasjon)
+        is ArbeidsforholdType.Behandlingsdager -> Inntektsmelding.Type.Behandlingsdager(id, selvbestemtSituasjon)
     }
 
 fun ArbeidsforholdType.tilVedtaksperiodeId(): UUID? =
     when (this) {
         is ArbeidsforholdType.MedArbeidsforhold -> vedtaksperiodeId
 
-        ArbeidsforholdType.Behandlingsdager,
-        ArbeidsforholdType.Fisker,
-        ArbeidsforholdType.UtenArbeidsforhold,
+        is ArbeidsforholdType.Behandlingsdager,
+        is ArbeidsforholdType.Fisker,
+        is ArbeidsforholdType.UtenArbeidsforhold,
         -> null
     }

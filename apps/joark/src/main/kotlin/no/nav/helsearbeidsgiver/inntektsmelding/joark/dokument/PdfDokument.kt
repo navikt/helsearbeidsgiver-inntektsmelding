@@ -178,7 +178,14 @@ class PdfDokument(
     private fun addInnsendingInfo() {
         val topY = y
         addLabel("Forespurt av Nav", inntektsmelding.type.erForespurt().tilNorskFormat(), linefeed = false)
-        val situasjon = inntektsmelding.type.selvbestemtSituasjon
+        val situasjon =
+            when (val type = inntektsmelding.type) {
+                is Inntektsmelding.Type.Selvbestemt -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.Fisker -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.UtenArbeidsforhold -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.Behandlingsdager -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.Forespurt, is Inntektsmelding.Type.ForespurtEkstern -> null
+            }
         if (situasjon != null) {
             addLabel("Årsak til manuell innsending", situasjon.tekst(), x = kolonneAarsak, newY = topY, linefeed = false)
         }

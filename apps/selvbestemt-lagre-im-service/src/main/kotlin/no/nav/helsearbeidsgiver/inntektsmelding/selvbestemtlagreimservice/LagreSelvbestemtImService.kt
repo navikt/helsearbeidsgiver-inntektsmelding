@@ -26,6 +26,7 @@ import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.AarsakInnsending
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Avsender
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.FlereArbeidsforhold
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Inntektsmelding
+import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.SelvbestemtSituasjon
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Sykmeldt
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.skjema.ArbeidsforholdType
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.skjema.SkjemaInntektsmeldingSelvbestemt
@@ -359,6 +360,7 @@ fun tilInntektsmelding(
             skjema.arbeidsforholdType.tilInntektsmeldingType(
                 id = skjema.selvbestemtId ?: UUID.randomUUID(),
                 flereArbeidsforhold = skjema.flereArbeidsforhold,
+                selvbestemtSituasjon = skjema.selvbestemtSituasjon,
             ),
         sykmeldt =
             Sykmeldt(
@@ -386,6 +388,7 @@ fun tilInntektsmelding(
 fun ArbeidsforholdType.tilInntektsmeldingType(
     id: UUID,
     flereArbeidsforhold: FlereArbeidsforhold?,
+    selvbestemtSituasjon: SelvbestemtSituasjon? = null,
 ): Inntektsmelding.Type =
     when (this) {
         is ArbeidsforholdType.MedArbeidsforhold -> Inntektsmelding.Type.Selvbestemt(id, flereArbeidsforhold, selvbestemtSituasjon)
@@ -398,8 +401,8 @@ fun ArbeidsforholdType.tilVedtaksperiodeId(): UUID? =
     when (this) {
         is ArbeidsforholdType.MedArbeidsforhold -> vedtaksperiodeId
 
-        is ArbeidsforholdType.Behandlingsdager,
-        is ArbeidsforholdType.Fisker,
-        is ArbeidsforholdType.UtenArbeidsforhold,
+        ArbeidsforholdType.Behandlingsdager,
+        ArbeidsforholdType.Fisker,
+        ArbeidsforholdType.UtenArbeidsforhold,
         -> null
     }

@@ -24,9 +24,9 @@ class SelvbestemtImUtilsTest :
             withData(
                 nameFn = { it.first::class.simpleName.orEmpty() },
                 listOf<Pair<ArbeidsforholdType, (UUID) -> Inntektsmelding.Type>>(
-                    ArbeidsforholdType.Behandlingsdager() to { Inntektsmelding.Type.Behandlingsdager(it) },
-                    ArbeidsforholdType.Fisker() to { Inntektsmelding.Type.Fisker(it) },
-                    ArbeidsforholdType.UtenArbeidsforhold() to { Inntektsmelding.Type.UtenArbeidsforhold(it) },
+                    ArbeidsforholdType.Behandlingsdager to { Inntektsmelding.Type.Behandlingsdager(it) },
+                    ArbeidsforholdType.Fisker to { Inntektsmelding.Type.Fisker(it) },
+                    ArbeidsforholdType.UtenArbeidsforhold to { Inntektsmelding.Type.UtenArbeidsforhold(it) },
                 ),
             ) { (arbeidsforholdType, imTypeMedId) ->
                 val id = UUID.randomUUID()
@@ -37,19 +37,19 @@ class SelvbestemtImUtilsTest :
             }
         }
 
-        context("ArbeidsforholdType med selvbestemt situasjon mappes til Inntektsmelding.Type med samme situasjon") {
+        context("Selvbestemt situasjon fra skjema mappes til Inntektsmelding.Type") {
             val situasjon = SelvbestemtSituasjon.PapirSoeknad
             withData(
                 nameFn = { it.first::class.simpleName.orEmpty() },
                 listOf<Pair<ArbeidsforholdType, (UUID) -> Inntektsmelding.Type>>(
-                    ArbeidsforholdType.MedArbeidsforhold(UUID.randomUUID(), situasjon) to { Inntektsmelding.Type.Selvbestemt(it, null, situasjon) },
-                    ArbeidsforholdType.Behandlingsdager(situasjon) to { Inntektsmelding.Type.Behandlingsdager(it, situasjon) },
-                    ArbeidsforholdType.Fisker(situasjon) to { Inntektsmelding.Type.Fisker(it, situasjon) },
-                    ArbeidsforholdType.UtenArbeidsforhold(situasjon) to { Inntektsmelding.Type.UtenArbeidsforhold(it, situasjon) },
+                    ArbeidsforholdType.MedArbeidsforhold(UUID.randomUUID()) to { Inntektsmelding.Type.Selvbestemt(it, null, situasjon) },
+                    ArbeidsforholdType.Behandlingsdager to { Inntektsmelding.Type.Behandlingsdager(it, situasjon) },
+                    ArbeidsforholdType.Fisker to { Inntektsmelding.Type.Fisker(it, situasjon) },
+                    ArbeidsforholdType.UtenArbeidsforhold to { Inntektsmelding.Type.UtenArbeidsforhold(it, situasjon) },
                 ),
             ) { (arbeidsforholdType, imTypeMedId) ->
                 val id = UUID.randomUUID()
-                arbeidsforholdType.tilInntektsmeldingType(id, null) shouldBe imTypeMedId(id)
+                arbeidsforholdType.tilInntektsmeldingType(id, null, situasjon) shouldBe imTypeMedId(id)
             }
         }
     })

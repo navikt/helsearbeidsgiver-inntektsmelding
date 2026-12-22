@@ -1,5 +1,6 @@
 package no.nav.helsearbeidsgiver.inntektsmelding.joark.dokument
 
+import no.nav.hag.simba.utils.felles.utils.erForespurt
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Bonus
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Feilregistrert
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Ferie
@@ -15,6 +16,7 @@ import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Permittering
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Sykefravaer
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Tariffendring
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.VarigLoennsendring
+import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.tekst
 import no.nav.helsearbeidsgiver.inntektsmelding.joark.tittel
 import no.nav.helsearbeidsgiver.utils.date.tilNorskFormat
 
@@ -27,12 +29,14 @@ class PdfDokument(
     private var y = 0
     private val kolonneEn = 0
     private val kolonneTo = 420
+    private val kolonneAarsak = kolonneEn + 220
     private val naturalytelse1 = kolonneEn
     private val naturalytelse2 = kolonneEn + 400
     private val naturalytelse3 = kolonneEn + 700
 
     fun export(): ByteArray {
         addHeader()
+        addInnsendingInfo()
         addAnsatt()
         addArbeidsgiver()
         addLine()
@@ -169,6 +173,24 @@ class PdfDokument(
         )
         moveCursorTo(newY)
         addLabel("Telefonnummer", inntektsmelding.avsender.tlf.formaterTelefonnummer(), kolonneTo)
+    }
+
+    private fun addInnsendingInfo() {
+        val topY = y
+        addLabel("Forespurt av Nav", inntektsmelding.type.erForespurt().tilNorskFormat(), linefeed = false)
+        val situasjon =
+            when (val type = inntektsmelding.type) {
+                is Inntektsmelding.Type.Selvbestemt -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.Fisker -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.UtenArbeidsforhold -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.Behandlingsdager -> type.selvbestemtSituasjon
+                is Inntektsmelding.Type.Forespurt, is Inntektsmelding.Type.ForespurtEkstern -> null
+            }
+        if (situasjon != null) {
+            addLabel("Årsak til manuell innsending", situasjon.tekst(), x = kolonneAarsak, newY = topY, linefeed = false)
+        }
+        moveCursorBy(pdf.bodySize * 3)
+        addLine()
     }
 
     private fun addFravaersperiode() {

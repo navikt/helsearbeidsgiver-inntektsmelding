@@ -39,6 +39,7 @@ import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Permittering
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.RedusertLoennIAgp
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Refusjon
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.RefusjonEndring
+import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.SelvbestemtSituasjon
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Sykefravaer
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Sykmeldt
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Tariffendring
@@ -146,6 +147,31 @@ class HentSelvbestemtImRouteKtTest : ApiTest() {
                         },
                 )
             }
+        }
+
+    @Test
+    fun `gir OK med inntektsmelding med selvbestemt situasjon`() =
+        testApi {
+            val expectedInntektsmelding =
+                mockSelvbestemtInntektsmelding().copy(
+                    type =
+                        Inntektsmelding.Type.Selvbestemt(
+                            id = UUID.randomUUID(),
+                            flereArbeidsforhold = mockFlereArbeidsforhold(),
+                            selvbestemtSituasjon = SelvbestemtSituasjon.PapirSoeknad,
+                        ),
+                )
+
+            coEvery { anyConstructed<RedisPoller>().hent(any()) } returnsMany
+                listOf(
+                    Mock.successResult(expectedInntektsmelding),
+                    harTilgangResultat,
+                )
+
+            val response = get(pathMedId)
+
+            response.status shouldBe HttpStatusCode.OK
+            response.bodyAsText() shouldBe Mock.successResponseJson(expectedInntektsmelding)
         }
 
     @Test
@@ -326,7 +352,7 @@ private fun Inntektsmelding.Type.hardcodedJson(): String =
             {
                 "type": "Selvbestemt",
                 "id": "$id",
-                "flereArbeidsforhold": ${flereArbeidsforhold?.hardcodedJson()}
+                "flereArbeidsforhold": ${flereArbeidsforhold?.hardcodedJson()}${selvbestemtSituasjon.hardcodedJsonFelt()}
             }
             """
         }
@@ -335,7 +361,7 @@ private fun Inntektsmelding.Type.hardcodedJson(): String =
             """
             {
                 "type": "Fisker",
-                "id": "$id"
+                "id": "$id"${selvbestemtSituasjon.hardcodedJsonFelt()}
             }
             """
         }
@@ -344,7 +370,7 @@ private fun Inntektsmelding.Type.hardcodedJson(): String =
             """
             {
                 "type": "UtenArbeidsforhold",
-                "id": "$id"
+                "id": "$id"${selvbestemtSituasjon.hardcodedJsonFelt()}
             }
             """
         }
@@ -353,10 +379,19 @@ private fun Inntektsmelding.Type.hardcodedJson(): String =
             """
             {
                 "type": "Behandlingsdager",
-                "id": "$id"
+                "id": "$id"${selvbestemtSituasjon.hardcodedJsonFelt()}
             }
             """
         }
+    }
+
+private fun SelvbestemtSituasjon?.hardcodedJsonFelt(): String =
+    if (this != null) {
+        """,
+        "selvbestemtSituasjon": "$this"
+        """
+    } else {
+        ""
     }
 
 private fun Sykmeldt.hardcodedJson(): String =

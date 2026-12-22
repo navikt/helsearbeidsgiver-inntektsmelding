@@ -13,6 +13,7 @@ import io.mockk.verify
 import io.mockk.verifySequence
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonObject
 import no.nav.hag.simba.utils.felles.EventName
 import no.nav.hag.simba.utils.felles.Key
 import no.nav.hag.simba.utils.felles.json.toJson
@@ -21,6 +22,7 @@ import no.nav.hag.simba.utils.felles.test.json.minusData
 import no.nav.hag.simba.utils.felles.test.mock.mockSkjemaInntektsmeldingSelvbestemt
 import no.nav.hag.simba.utils.felles.test.mock.randomDigitString
 import no.nav.hag.simba.utils.valkey.ResultJson
+import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.SelvbestemtSituasjon
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.skjema.SkjemaInntektsmeldingSelvbestemt
 import no.nav.helsearbeidsgiver.inntektsmelding.api.RedisPoller
 import no.nav.helsearbeidsgiver.inntektsmelding.api.Routes
@@ -122,6 +124,61 @@ class LagreSelvbestemtImRouteKtTest : ApiTest() {
 
             response.status shouldBe HttpStatusCode.OK
             actualJson shouldBe Mock.successResponseJson(selvbestemtId)
+        }
+
+    @Test
+    fun `selvbestemt situasjon i skjema sendes videre`() =
+        testApi {
+            val selvbestemtId = UUID.randomUUID()
+            val skjema = mockSkjemaInntektsmeldingSelvbestemt().copy(selvbestemtSituasjon = SelvbestemtSituasjon.PapirSoeknad)
+
+            coEvery { anyConstructed<RedisPoller>().hent(any()) } returnsMany
+                listOf(
+                    harTilgangResultat,
+                    Mock.successResult(selvbestemtId),
+                )
+
+            val response = post(path, skjema, SkjemaInntektsmeldingSelvbestemt.serializer())
+
+            response.status shouldBe HttpStatusCode.OK
+
+            verify {
+                mockProducer.send(
+                    key = skjema.sykmeldtFnr,
+                    message =
+                        withArg<Map<Key, JsonElement>> {
+                            val sendtSkjema =
+                                it[Key.DATA]
+                                    ?.toMap()
+                                    ?.get(Key.SKJEMA_INNTEKTSMELDING)
+                                    ?.fromJson(SkjemaInntektsmeldingSelvbestemt.serializer())
+
+                            sendtSkjema?.selvbestemtSituasjon shouldBe SelvbestemtSituasjon.PapirSoeknad
+                        },
+                )
+            }
+        }
+
+    @Test
+    fun `ukjent selvbestemt situasjon gir 400-feil`() =
+        testApi {
+            val skjemaJson =
+                Mock
+                    .skjemaJson(UUID.randomUUID())
+                    .jsonObject
+                    .plus(SkjemaInntektsmeldingSelvbestemt::selvbestemtSituasjon.name to "UkjentSituasjon".toJson())
+                    .toJson()
+
+            val response = post(path, skjemaJson, JsonElement.serializer())
+
+            val error = response.bodyAsText().fromJson(ErrorResponse.serializer())
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            error.shouldBeTypeOf<ErrorResponse.JsonSerialization>()
+
+            verify(exactly = 0) {
+                mockProducer.send(any<UUID>(), any<Map<Key, JsonElement>>())
+            }
         }
 
     @Test

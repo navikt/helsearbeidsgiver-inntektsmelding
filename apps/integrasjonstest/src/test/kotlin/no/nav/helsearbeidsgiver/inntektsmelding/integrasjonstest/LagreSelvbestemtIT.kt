@@ -71,7 +71,7 @@ class LagreSelvbestemtIT : EndToEndTest() {
             )
         coEvery { brregClient.hentOrganisasjonNavn(any()) } returns mapOf(Mock.organisasjon)
         coEvery { pdlKlient.personBolk(any()) } returns Mock.personer
-        coEvery { aaregClient.hentAnsettelsesperioder(any(), any()) } returns Mock.ansettelsesperioder
+        coEvery { aaregClient.hentAnsettelsesperioder(any()) } returns Mock.ansettelsesperioder
         coEvery { agNotifikasjonKlient.opprettNySak(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns Mock.sakId
         coEvery { dokarkivClient.opprettOgFerdigstillJournalpost(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
             OpprettOgFerdigstillResponse(
@@ -192,7 +192,7 @@ class LagreSelvbestemtIT : EndToEndTest() {
 
         coEvery { brregClient.hentOrganisasjonNavn(any()) } returns mapOf(Mock.organisasjon)
         coEvery { pdlKlient.personBolk(any()) } returns Mock.personer
-        coEvery { aaregClient.hentAnsettelsesperioder(any(), any()) } returns Mock.ansettelsesperioder
+        coEvery { aaregClient.hentAnsettelsesperioder(any()) } returns Mock.ansettelsesperioder
         coEvery { dokarkivClient.opprettOgFerdigstillJournalpost(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
             OpprettOgFerdigstillResponse(
                 journalpostId = Mock.journalpostId,
@@ -269,7 +269,7 @@ class LagreSelvbestemtIT : EndToEndTest() {
 
         coEvery { brregClient.hentOrganisasjonNavn(any()) } returns mapOf(Mock.organisasjon)
         coEvery { pdlKlient.personBolk(any()) } returns Mock.personer
-        coEvery { aaregClient.hentAnsettelsesperioder(any(), any()) } returns Mock.ansettelsesperioder
+        coEvery { aaregClient.hentAnsettelsesperioder(any()) } returns Mock.ansettelsesperioder
 
         publish(
             Key.EVENT_NAME to EventName.SELVBESTEMT_IM_MOTTATT.toJson(),

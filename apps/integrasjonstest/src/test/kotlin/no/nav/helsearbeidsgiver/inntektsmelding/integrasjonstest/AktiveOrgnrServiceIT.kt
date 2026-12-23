@@ -53,8 +53,8 @@ class AktiveOrgnrServiceIT : EndToEndTest() {
     fun `Henter aktive organisasjoner`() {
         val kontekstId = UUID.randomUUID()
 
-        coEvery { aaregClient.hentAnsettelsesforhold(any(), any()) } returns Mock.ansettelsesforhold
-        coEvery { aaregClient.hentAnsettelsesperioder(any(), any()) } returns Mock.ansettelsesperioder
+        coEvery { aaregClient.hentAnsettelsesforhold(any()) } returns Mock.ansettelsesforhold
+        coEvery { aaregClient.hentAnsettelsesperioder(any()) } returns Mock.ansettelsesperioder
         coEvery { altinnClient.hentTilganger(any()) } returns Mock.altinnOrganisasjonSet
         coEvery { brregClient.hentOrganisasjonNavn(any()) } returns mapOf(Mock.orgnr to Mock.orgNavn)
         coEvery { pdlKlient.personBolk(any()) } returns Mock.personer
@@ -135,8 +135,8 @@ class AktiveOrgnrServiceIT : EndToEndTest() {
     fun `ingen arbeidsforhold`() {
         val kontekstId = UUID.randomUUID()
 
-        coEvery { aaregClient.hentAnsettelsesforhold(any(), any()) } returns emptyMap()
-        coEvery { aaregClient.hentAnsettelsesperioder(any(), any()) } returns emptyMap()
+        coEvery { aaregClient.hentAnsettelsesforhold(any()) } returns emptyMap()
+        coEvery { aaregClient.hentAnsettelsesperioder(any()) } returns emptyMap()
         coEvery { altinnClient.hentTilganger(any()) } returns Mock.altinnOrganisasjonSet
         coEvery { brregClient.hentOrganisasjonNavn(any()) } returns mapOf(Mock.orgnr to Mock.orgNavn)
         coEvery { pdlKlient.personBolk(any()) } returns Mock.personer
@@ -200,8 +200,8 @@ class AktiveOrgnrServiceIT : EndToEndTest() {
     fun `Ved feil under henting av personer så svarer service med feil`() {
         val kontekstId = UUID.randomUUID()
 
-        coEvery { aaregClient.hentAnsettelsesforhold(any(), any()) } returns Mock.ansettelsesforhold
-        coEvery { aaregClient.hentAnsettelsesperioder(any(), any()) } returns Mock.ansettelsesperioder
+        coEvery { aaregClient.hentAnsettelsesforhold(any()) } returns Mock.ansettelsesforhold
+        coEvery { aaregClient.hentAnsettelsesperioder(any()) } returns Mock.ansettelsesperioder
         coEvery { altinnClient.hentTilganger(any()) } returns Mock.altinnOrganisasjonSet
         coEvery { brregClient.hentOrganisasjonNavn(any()) } returns mapOf(Mock.orgnr to Mock.orgNavn)
 

@@ -62,7 +62,7 @@ class HentAnsettelsesperioderRiver(
         // TODO: Fjern duplikat API-kall mot aareg når ansettelsesperioder ikke lenger brukes
         val ansettelsesforholdFraKlient =
             runBlocking {
-                aaregClient.hentAnsettelsesforhold(fnr.verdi, kontekstId.toString())
+                aaregClient.hentAnsettelsesforhold(fnr.verdi)
             }
 
         sikkerLogger.debug(
@@ -74,12 +74,8 @@ class HentAnsettelsesperioderRiver(
             ansettelsesforholdFraKlient.mapValues { (_, forholdListe) ->
                 forholdListe
                     .map {
-                        if (it.yrkeskode == null || it.yrkesbeskrivelse == null || it.stillingsprosent == null) {
-                            sikkerLogger.warn(
-                                "Ansettelsesforhold har null-verdier: " +
-                                    "yrkeskode=${it.yrkeskode}, yrkesbeskrivelse=${it.yrkesbeskrivelse}, " +
-                                    "stillingsprosent=${it.stillingsprosent} (kontekstId=$kontekstId)",
-                            )
+                        if (it.yrkesbeskrivelse == null) {
+                            sikkerLogger.warn("Yrkesbeskrivelse er 'null'.")
                         }
                         Ansettelsesforhold(
                             startdato = it.startdato,
@@ -93,7 +89,7 @@ class HentAnsettelsesperioderRiver(
 
         val ansettelsesperioder =
             runBlocking {
-                aaregClient.hentAnsettelsesperioder(fnr.verdi, kontekstId.toString())
+                aaregClient.hentAnsettelsesperioder(fnr.verdi)
             }.mapValues { (_, perioder) ->
                 perioder
                     .map {

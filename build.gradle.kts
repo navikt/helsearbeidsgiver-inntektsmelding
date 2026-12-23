@@ -114,6 +114,9 @@ subprojects {
                 because("com.github.navikt:rapids-and-rivers")
                 because("org.apache.kafka:kafka-clients")
             }
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.7.1-0.6.x-compat") {
+                because("integrasjonstestene krasjer fordi exposed og ktor bruker ikke-kompatible versjoner")
+            }
         }
 
         if (erAppModul()) {

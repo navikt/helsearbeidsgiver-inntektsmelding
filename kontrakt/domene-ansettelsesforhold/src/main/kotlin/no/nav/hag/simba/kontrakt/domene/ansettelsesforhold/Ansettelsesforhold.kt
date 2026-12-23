@@ -11,7 +11,7 @@ import java.time.LocalDate
 data class Ansettelsesforhold(
     val startdato: LocalDate,
     val sluttdato: LocalDate?,
-    val yrkeskode: String?,
+    val yrkeskode: String,
     val yrkesbeskrivelse: String?,
     val stillingsprosent: Double?,
 )

@@ -57,8 +57,8 @@ class HentAnsettelsesperioderRiverTest :
         }
 
         test("henter ansettelsesperioder") {
-            coEvery { mockAaregClient.hentAnsettelsesforhold(any(), any()) } returns Mock.ansettelsesforholdFraKlient
-            coEvery { mockAaregClient.hentAnsettelsesperioder(any(), any()) } returns Mock.ansettelsesperioderFraKlient
+            coEvery { mockAaregClient.hentAnsettelsesforhold(any()) } returns Mock.ansettelsesforholdFraKlient
+            coEvery { mockAaregClient.hentAnsettelsesperioder(any()) } returns Mock.ansettelsesperioderFraKlient
 
             val innkommendeMelding = Mock.innkommendeMelding()
 
@@ -78,14 +78,14 @@ class HentAnsettelsesperioderRiverTest :
                 )
 
             coVerifySequence {
-                mockAaregClient.hentAnsettelsesforhold(innkommendeMelding.fnr.verdi, innkommendeMelding.kontekstId.toString())
-                mockAaregClient.hentAnsettelsesperioder(innkommendeMelding.fnr.verdi, innkommendeMelding.kontekstId.toString())
+                mockAaregClient.hentAnsettelsesforhold(innkommendeMelding.fnr.verdi)
+                mockAaregClient.hentAnsettelsesperioder(innkommendeMelding.fnr.verdi)
             }
         }
 
         test("håndterer feil") {
-            coEvery { mockAaregClient.hentAnsettelsesforhold(any(), any()) } returns emptyMap()
-            coEvery { mockAaregClient.hentAnsettelsesperioder(any(), any()) } throws NullPointerException()
+            coEvery { mockAaregClient.hentAnsettelsesforhold(any()) } returns emptyMap()
+            coEvery { mockAaregClient.hentAnsettelsesperioder(any()) } throws NullPointerException()
 
             val innkommendeMelding = Mock.innkommendeMelding()
 
@@ -103,8 +103,8 @@ class HentAnsettelsesperioderRiverTest :
             testRapid.firstMessage().toMap() shouldContainExactly forventetFail.tilMelding()
 
             coVerifySequence {
-                mockAaregClient.hentAnsettelsesforhold(innkommendeMelding.fnr.verdi, innkommendeMelding.kontekstId.toString())
-                mockAaregClient.hentAnsettelsesperioder(innkommendeMelding.fnr.verdi, innkommendeMelding.kontekstId.toString())
+                mockAaregClient.hentAnsettelsesforhold(innkommendeMelding.fnr.verdi)
+                mockAaregClient.hentAnsettelsesperioder(innkommendeMelding.fnr.verdi)
             }
         }
 
@@ -126,8 +126,8 @@ class HentAnsettelsesperioderRiverTest :
                 testRapid.inspektør.size shouldBeExactly 0
 
                 coVerify(exactly = 0) {
-                    mockAaregClient.hentAnsettelsesforhold(any(), any())
-                    mockAaregClient.hentAnsettelsesperioder(any(), any())
+                    mockAaregClient.hentAnsettelsesforhold(any())
+                    mockAaregClient.hentAnsettelsesperioder(any())
                 }
             }
         }
@@ -149,6 +149,9 @@ private object Mock {
                     KlientAnsettelsesforhold(
                         startdato = periode.fom,
                         sluttdato = periode.tom,
+                        yrkeskode = "yrkeskode-1125",
+                        yrkesbeskrivelse = null,
+                        stillingsprosent = null,
                     ),
                 ),
         )
@@ -160,7 +163,7 @@ private object Mock {
                     Ansettelsesforhold(
                         startdato = periode.fom,
                         sluttdato = periode.tom,
-                        yrkeskode = null,
+                        yrkeskode = "yrkeskode-1125",
                         yrkesbeskrivelse = null,
                         stillingsprosent = null,
                     ),

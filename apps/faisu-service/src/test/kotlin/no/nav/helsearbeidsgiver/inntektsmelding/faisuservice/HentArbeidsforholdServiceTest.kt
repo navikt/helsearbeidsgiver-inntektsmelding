@@ -57,13 +57,25 @@ class HentArbeidsforholdServiceTest :
         test("henter og filtrerer ansettelsesperioder for forespoersel") {
             val kontekstId = UUID.randomUUID()
             val gyldigForhold =
-                Ansettelsesforhold(startdato = 1.januar, sluttdato = 31.januar, yrkeskode = null, yrkesbeskrivelse = null, stillingsprosent = null)
+                Ansettelsesforhold(
+                    startdato = 1.januar,
+                    sluttdato = 31.januar,
+                    yrkeskode = "yrkeskode-6539",
+                    yrkesbeskrivelse = null,
+                    stillingsprosent = null,
+                )
             val ansettelsesforhold =
                 mapOf(
                     Mock.forespoersel.orgnr to listOf(gyldigForhold),
                     Orgnr.genererGyldig() to
                         listOf(
-                            Ansettelsesforhold(startdato = 1.januar, sluttdato = 31.januar, yrkeskode = null, yrkesbeskrivelse = null, stillingsprosent = null),
+                            Ansettelsesforhold(
+                                startdato = 1.januar,
+                                sluttdato = 31.januar,
+                                yrkeskode = "yrkeskode-6539",
+                                yrkesbeskrivelse = null,
+                                stillingsprosent = null,
+                            ),
                         ),
                 )
 
@@ -95,9 +107,21 @@ class HentArbeidsforholdServiceTest :
         test("filtrerer bort ansettelsesperioder utenfor sykmeldingsperiode") {
             val kontekstId = UUID.randomUUID()
             val forholdInnenfor =
-                Ansettelsesforhold(startdato = 1.januar, sluttdato = 31.januar, yrkeskode = null, yrkesbeskrivelse = null, stillingsprosent = null)
+                Ansettelsesforhold(
+                    startdato = 1.januar,
+                    sluttdato = 31.januar,
+                    yrkeskode = "yrkeskode-8446",
+                    yrkesbeskrivelse = null,
+                    stillingsprosent = null,
+                )
             val forholdUtenfor =
-                Ansettelsesforhold(startdato = 5.februar, sluttdato = 28.februar, yrkeskode = null, yrkesbeskrivelse = null, stillingsprosent = null)
+                Ansettelsesforhold(
+                    startdato = 5.februar,
+                    sluttdato = 28.februar,
+                    yrkeskode = "yrkeskode-7474",
+                    yrkesbeskrivelse = null,
+                    stillingsprosent = null,
+                )
             val ansettelsesforhold =
                 mapOf(
                     Mock.forespoersel.orgnr to listOf(forholdInnenfor, forholdUtenfor),
@@ -123,7 +147,13 @@ class HentArbeidsforholdServiceTest :
                 mapOf(
                     Orgnr.genererGyldig() to
                         listOf(
-                            Ansettelsesforhold(startdato = 1.januar, sluttdato = 31.januar, yrkeskode = null, yrkesbeskrivelse = null, stillingsprosent = null),
+                            Ansettelsesforhold(
+                                startdato = 1.januar,
+                                sluttdato = 31.januar,
+                                yrkeskode = "yrkeskode-9666",
+                                yrkesbeskrivelse = null,
+                                stillingsprosent = null,
+                            ),
                         ),
                 )
 

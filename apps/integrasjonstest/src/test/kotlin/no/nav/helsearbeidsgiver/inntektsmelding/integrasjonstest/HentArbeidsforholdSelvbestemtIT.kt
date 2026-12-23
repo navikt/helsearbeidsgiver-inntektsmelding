@@ -109,7 +109,7 @@ class HentArbeidsforholdSelvbestemtIT : EndToEndTest() {
                     ),
             )
 
-        coEvery { aaregClient.hentAnsettelsesforhold(sykmeldtFnr.verdi, kontekstId.toString()) } returns expectedAnsettelsesforholdPerOrgnr
+        coEvery { aaregClient.hentAnsettelsesforhold(sykmeldtFnr.verdi) } returns expectedAnsettelsesforholdPerOrgnr
 
         publish(
             Key.EVENT_NAME to EventName.HENT_ARBEIDSFORHOLD_SELVBESTEMT_REQUESTED.toJson(),
@@ -127,8 +127,8 @@ class HentArbeidsforholdSelvbestemtIT : EndToEndTest() {
 
         // Forventede klientkall
         coVerifySequence {
-            aaregClient.hentAnsettelsesforhold(sykmeldtFnr.verdi, kontekstId.toString())
-            aaregClient.hentAnsettelsesperioder(sykmeldtFnr.verdi, kontekstId.toString())
+            aaregClient.hentAnsettelsesforhold(sykmeldtFnr.verdi)
+            aaregClient.hentAnsettelsesperioder(sykmeldtFnr.verdi)
         }
 
         // Forventet respons lagret i Redis
@@ -149,7 +149,7 @@ class HentArbeidsforholdSelvbestemtIT : EndToEndTest() {
         val sykmeldtFnr = Fnr.genererGyldig()
         val periode = 15.april til 12.mai
 
-        coEvery { aaregClient.hentAnsettelsesperioder(sykmeldtFnr.verdi, kontekstId.toString()) } throws NullPointerException()
+        coEvery { aaregClient.hentAnsettelsesperioder(sykmeldtFnr.verdi) } throws NullPointerException()
 
         publish(
             Key.EVENT_NAME to EventName.HENT_ARBEIDSFORHOLD_SELVBESTEMT_REQUESTED.toJson(),
@@ -167,8 +167,8 @@ class HentArbeidsforholdSelvbestemtIT : EndToEndTest() {
 
         // Forventede klientkall
         coVerifySequence {
-            aaregClient.hentAnsettelsesforhold(sykmeldtFnr.verdi, kontekstId.toString())
-            aaregClient.hentAnsettelsesperioder(sykmeldtFnr.verdi, kontekstId.toString())
+            aaregClient.hentAnsettelsesforhold(sykmeldtFnr.verdi)
+            aaregClient.hentAnsettelsesperioder(sykmeldtFnr.verdi)
         }
 
         // Forventet respons lagret i Redis

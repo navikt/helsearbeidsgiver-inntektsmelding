@@ -159,7 +159,7 @@ class HentArbeidsforholdRouteKtTest : ApiTest() {
 
 private object Mock {
     val ansettelsesforhold =
-        listOf(Ansettelsesforhold(startdato = 2.januar, sluttdato = 31.januar, yrkeskode = null, yrkesbeskrivelse = null, stillingsprosent = null))
+        listOf(Ansettelsesforhold(startdato = 2.januar, sluttdato = 31.januar, yrkeskode = "yrkeskode-9896", yrkesbeskrivelse = null, stillingsprosent = null))
 
     fun successResult(ansettelsesforhold: List<Ansettelsesforhold>): ResultJson =
         ResultJson(

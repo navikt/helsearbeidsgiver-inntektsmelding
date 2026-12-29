@@ -255,7 +255,12 @@ private object Mock {
         {
             "success": {
                 "selvbestemtInntektsmelding": ${inntektsmelding.hardcodedJson()}
-            }
+            },
+            "sykmeldt": ${inntektsmelding.sykmeldt.hardcodedJson()},
+            "avsender": ${inntektsmelding.avsender.hardcodedJson()},
+            "sykmeldingsperioder": [${inntektsmelding.sykmeldingsperioder.joinToString(transform = Periode::hardcodedJson)}],
+            "skjema": ${inntektsmelding.somSkjemaHardcodedJson()},
+            "mottatt": "${inntektsmelding.mottatt}"
         }
         """.removeJsonWhitespace()
 
@@ -296,6 +301,28 @@ private fun Inntektsmelding.hardcodedJson(): String =
         "aarsakInnsending": "$aarsakInnsending",
         "mottatt": "$mottatt",
         "vedtaksperiodeId": "$vedtaksperiodeId"
+    }
+    """.removeJsonWhitespace()
+
+private fun Inntektsmelding.somSkjemaHardcodedJson(): String =
+    """
+    {
+        "selvbestemtId": "${type.id}",
+        "arbeidsforholdType": {
+            "type": "MedArbeidsforhold",
+            "vedtaksperiodeId": "$vedtaksperiodeId"
+        },
+        "sykmeldtFnr": "${sykmeldt.fnr}",
+        "avsender": {
+            "orgnr": "${avsender.orgnr}",
+            "tlf": "${avsender.tlf}"
+        },
+        "sykmeldingsperioder": [${sykmeldingsperioder.joinToString(transform = Periode::hardcodedJson)}],
+        "agp": ${agp?.hardcodedJson()},
+        "inntekt": ${inntekt?.hardcodedJson()},
+        "naturalytelser": [${naturalytelser.joinToString(transform = Naturalytelse::hardcodedJson)}],
+        "refusjon": ${refusjon?.hardcodedJson()},
+        "flereArbeidsforhold": ${(type as? Inntektsmelding.Type.Selvbestemt)?.flereArbeidsforhold?.hardcodedJson()}
     }
     """.removeJsonWhitespace()
 

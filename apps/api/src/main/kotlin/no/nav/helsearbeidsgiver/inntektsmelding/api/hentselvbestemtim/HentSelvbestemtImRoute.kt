@@ -11,16 +11,17 @@ import no.nav.hag.simba.utils.kafka.Producer
 import no.nav.hag.simba.utils.valkey.RedisConnection
 import no.nav.hag.simba.utils.valkey.RedisPrefix
 import no.nav.hag.simba.utils.valkey.RedisStore
-import no.nav.hag.simba.utils.valkey.ResultJson
 import no.nav.helsearbeidsgiver.domene.inntektsmelding.v1.Inntektsmelding
 import no.nav.helsearbeidsgiver.inntektsmelding.api.RedisPoller
 import no.nav.helsearbeidsgiver.inntektsmelding.api.Routes
 import no.nav.helsearbeidsgiver.inntektsmelding.api.auth.Tilgangskontroll
 import no.nav.helsearbeidsgiver.inntektsmelding.api.auth.validerTilgangOrgnrOrError
 import no.nav.helsearbeidsgiver.inntektsmelding.api.logger
+import no.nav.helsearbeidsgiver.inntektsmelding.api.response.ErrorResponse
 import no.nav.helsearbeidsgiver.inntektsmelding.api.sikkerLogger
 import no.nav.helsearbeidsgiver.inntektsmelding.api.utils.hentResultatFraRedisOrError
 import no.nav.helsearbeidsgiver.inntektsmelding.api.utils.readPathParamOrError
+import no.nav.helsearbeidsgiver.inntektsmelding.api.utils.respondError
 import no.nav.helsearbeidsgiver.inntektsmelding.api.utils.respondOk
 import no.nav.helsearbeidsgiver.utils.json.toJson
 import no.nav.helsearbeidsgiver.utils.json.toPretty
@@ -55,17 +56,24 @@ fun Route.hentSelvbestemtImRoute(
                         successSerializer = Inntektsmelding.serializer(),
                     ) { inntektsmelding ->
                         validerTilgangOrgnrOrError(tilgangskontroll, kontekstId, inntektsmelding.avsender.orgnr) {
-                            val response =
+                            val oldResponse =
                                 HentSelvbestemtImResponseSuccess(inntektsmelding.fjernNavnHvisIngenArbeidsforhold())
                                     .toJson(HentSelvbestemtImResponseSuccess.serializer())
 
-                            "Selvbestemt inntektsmelding hentet OK.".also {
-                                logger.info(it)
-                                sikkerLogger.info("$it\n${response.toPretty()}")
+                            val overgang = HentSelvbestemtImResponseOvergang.fraInntektsmelding(inntektsmelding, oldResponse)
+                            if (overgang == null) {
+                                "Inntektsmelding mangler forventede felter. Skal ikke skje.".also {
+                                    logger.error(it)
+                                    sikkerLogger.error("$it\n${oldResponse.toPretty()}")
+                                }
+                                respondError(ErrorResponse.Unknown(kontekstId))
+                            } else {
+                                "Selvbestemt inntektsmelding hentet OK.".also {
+                                    logger.info(it)
+                                    sikkerLogger.info("$it\n${oldResponse.toPretty()}")
+                                }
+                                respondOk(overgang, HentSelvbestemtImResponseOvergang.serializer())
                             }
-
-                            // TODO trenger ikke å wrappe i ResultJson (må endres i frontend først)
-                            respondOk(ResultJson(success = response), ResultJson.serializer())
                         }
                     }
                 }

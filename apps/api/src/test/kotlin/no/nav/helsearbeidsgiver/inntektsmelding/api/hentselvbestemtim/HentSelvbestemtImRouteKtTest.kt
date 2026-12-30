@@ -2,6 +2,7 @@ package no.nav.helsearbeidsgiver.inntektsmelding.api.hentselvbestemtim
 
 import io.kotest.matchers.maps.shouldContainExactly
 import io.kotest.matchers.maps.shouldContainKey
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldBeEmpty
 import io.kotest.matchers.types.shouldBeTypeOf
@@ -73,27 +74,6 @@ class HentSelvbestemtImRouteKtTest : ApiTest() {
     }
 
     @Test
-    fun `Fisker inneholder ikke sykmeldtes navn`() =
-        testApi {
-            val inntektsmelding =
-                mockInntektsmeldingV1().copy(
-                    type =
-                        Inntektsmelding.Type.Fisker(
-                            id = UUID.randomUUID(),
-                        ),
-                )
-            coEvery { anyConstructed<RedisPoller>().hent(any()) } returnsMany
-                listOf(
-                    Mock.successResult(inntektsmelding),
-                    harTilgangResultat,
-                )
-            val response = get(pathMedId)
-            val responseJson = response.bodyAsText()
-            val responseIm = responseJson.fromJson(ResultJson.serializer()).success?.fromJson(HentSelvbestemtImResponseSuccess.serializer())
-            responseIm?.selvbestemtInntektsmelding?.sykmeldt?.navn shouldBe Tekst.UKJENT_NAVN
-        }
-
-    @Test
     fun `gir OK med inntektsmelding`() =
         testApi {
             val expectedInntektsmelding = mockSelvbestemtInntektsmelding()
@@ -146,6 +126,35 @@ class HentSelvbestemtImRouteKtTest : ApiTest() {
                         },
                 )
             }
+        }
+
+    @Test
+    fun `Fisker inneholder ikke sykmeldtes navn`() =
+        testApi {
+            val inntektsmelding =
+                mockInntektsmeldingV1().copy(
+                    type =
+                        Inntektsmelding.Type.Fisker(
+                            id = UUID.randomUUID(),
+                        ),
+                )
+
+            coEvery { anyConstructed<RedisPoller>().hent(any()) } returnsMany
+                listOf(
+                    Mock.successResult(inntektsmelding),
+                    harTilgangResultat,
+                )
+
+            val response = get(pathMedId).bodyAsText().fromJson(HentSelvbestemtImResponseOvergang.serializer())
+
+            val responseInntektsmelding =
+                response.success
+                    ?.fromJson(HentSelvbestemtImResponseSuccess.serializer())
+                    ?.selvbestemtInntektsmelding
+                    .shouldNotBeNull()
+
+            responseInntektsmelding.sykmeldt.navn shouldBe Tekst.UKJENT_NAVN
+            response.sykmeldt.navn shouldBe Tekst.UKJENT_NAVN
         }
 
     @Test
